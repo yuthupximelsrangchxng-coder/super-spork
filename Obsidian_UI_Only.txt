@@ -1,0 +1,97 @@
+local repo = "https://raw.githubusercontent.com/deividcomsono/Obsidian/main/"
+local Library = loadstring(game:HttpGet(repo .. "Library.lua"))()
+local ThemeManager = loadstring(game:HttpGet(repo .. "addons/ThemeManager.lua"))()
+local SaveManager = loadstring(game:HttpGet(repo .. "addons/SaveManager.lua"))()
+
+local Options = Library.Options
+local Toggles = Library.Toggles
+
+local Window = Library:CreateWindow({
+	Title = "mspaint",
+	Footer = "version: example",
+	Icon = 95816097006870,
+	NotifySide = "Right",
+	ShowCustomCursor = true,
+})
+
+local Tabs = {
+	Main = Window:AddTab("ผู้เล่น", "user"),
+	Key = Window:AddKeyTab("แมพเอาชีวิตรอดจากนักฆ่า"),
+	["UI Settings"] = Window:AddTab("การตั้งค่า", "settings"),
+}
+
+-- ระบบคีย์
+local CorrectKey = "DRAGON56"
+local Unlocked = false
+
+local function LoadMain()
+	-- ใส่เมนูของหน้า "ผู้เล่น" ตรงนี้ (จะแสดงหลังใส่คีย์ถูกต้อง)
+end
+
+Tabs.Key:AddLabel({
+	Text = "กรุณาใส่คีย์",
+	DoesWrap = true,
+	Size = 16,
+})
+
+Tabs.Key:AddKeyBox(function(...)
+	-- ค่าสุดท้ายที่ส่งมาคือข้อความที่พิมพ์
+	local Input = select(select("#", ...), ...)
+
+	if Input ~= CorrectKey then
+		Library:Notify("คีย์ไม่ถูกต้อง", 3)
+		return
+	end
+
+	if Unlocked then
+		Library:Notify("ปลดล็อกแล้ว", 3)
+		return
+	end
+
+	Unlocked = true
+	LoadMain()
+	Library:Notify("คีย์ถูกต้อง", 3)
+	Tabs.Main:Show()
+end)
+
+-- UI Settings
+local MenuGroup = Tabs["UI Settings"]:AddLeftGroupbox("Menu")
+
+MenuGroup:AddToggle("KeybindMenuOpen", {
+	Default = Library.KeybindFrame.Visible,
+	Text = "Open Keybind Menu",
+})
+MenuGroup:AddToggle("ShowCustomCursor", {
+	Text = "Custom Cursor",
+	Default = true,
+})
+MenuGroup:AddDropdown("NotificationSide", {
+	Values = { "Left", "Right" },
+	Default = "Right",
+	Text = "Notification Side",
+})
+MenuGroup:AddDropdown("DPIDropdown", {
+	Values = { "50%", "75%", "100%", "125%", "150%", "175%", "200%" },
+	Default = "100%",
+	Text = "DPI Scale",
+})
+MenuGroup:AddDivider()
+MenuGroup:AddLabel("Menu bind")
+	:AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = true, Text = "Menu keybind" })
+
+MenuGroup:AddButton("Unload", function() end)
+
+Library.ToggleKeybind = Options.MenuKeybind
+
+ThemeManager:SetLibrary(Library)
+SaveManager:SetLibrary(Library)
+
+SaveManager:IgnoreThemeSettings()
+SaveManager:SetIgnoreIndexes({ "MenuKeybind" })
+
+ThemeManager:SetFolder("MyScriptHub")
+SaveManager:SetFolder("MyScriptHub/specific-game")
+SaveManager:SetSubFolder("specific-place")
+
+SaveManager:BuildConfigSection(Tabs["UI Settings"])
+ThemeManager:ApplyToTab(Tabs["UI Settings"])
